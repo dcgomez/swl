@@ -1,0 +1,17 @@
+[project]
+name = "swl"
+version = "0.1.0"
+description = "AM DX / SWL logging + station suggestions"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "typer>=0.12",
+  "rich>=13.7",
+  "pyyaml>=6.0",
+  "requests>=2.31",
+  "python-dateutil>=2.9",
+]
+
+[project.scripts]
+swl = "dxlog.cli:app"
+

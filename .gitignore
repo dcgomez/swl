@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+
+# Virtualenv
+.venv/
+venv/
+
+# OS/editor
+.DS_Store
+*.swp
+*.swo
+
+# Project runtime outputs (adjust to your paths)
+*.log
+*.tmp
+
+# local configs
+config.yaml
+config.yml
+
+# local logs and yaml
+swl-logs/
+stations_us.yaml
+log*
+
