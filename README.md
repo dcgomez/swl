@@ -3,13 +3,17 @@
 **swl** is a lightweight, command-line AM DX / SWL logging and station-suggestion tool.
 
 It is designed for:
+
 - nighttime medium-wave DX listening
 - SSH / terminal-based workflows
 - editable, future-proof logs (Markdown + YAML)
 - no database, no GUI, no heavy dependencies
 
 The philosophy is:
+
 > *Capture what you heard, suggest what it might be, confirm when you know.*
+
+License: MIT
 
 ---
 
@@ -22,7 +26,7 @@ The philosophy is:
 - Automatic timestamping (UTC + local)
 - Optional weather + space-weather snapshot
 - Structured confirmation via `match:` field
-- Works cleanly over SSH (low RF noise setups)
+- Works cleanly over SSH, e.g., via Termux (low RF noise setups)
 
 ---
 
@@ -49,19 +53,6 @@ This creates (if missing):
 
 ```text
 ~/.config/swl/config.yaml
-```
-
-Example:
-
-```yaml
-qth:
-  name: "San Diego County, CA"
-  lat: 32.7867
-  lon: -117.0178
-paths:
-  log_dir: "/home/derek/swl-logs"
-  cache_dir: "/home/derek/.local/share/swl"
-editor: "nvim"
 ```
 
 ---
@@ -96,6 +87,10 @@ swl stations update --url "https://transition.fcc.gov/fcc-bin/amq?...&list=4"
 swl suggest 760
 ```
 
+### What “auto” means
+
+`--when auto` (default) uses sunrise/sunset logic of the config location to determine day or night.
+
 ### Force night or day behavior
 
 ```bash
@@ -103,10 +98,9 @@ swl suggest 760 --when night
 swl suggest 760 --when day
 ```
 
-### What “auto” means
+### Wikipedia links
 
-`--when auto` (default) treats **18:00–05:59 local time** as night.
-This will later be upgraded to sunrise/sunset logic.
+`suggest` inserts unverified Wikipedia hyperlinks to the call sign in the terminal table (OSC 8). Default `suggest` behavior will also reproduce these bare links in a simple list under the table. To omit this second listing, use `--nowiki`.
 
 ---
 
@@ -115,7 +109,7 @@ This will later be upgraded to sunrise/sunset logic.
 ### Log an unidentified station (most common DX workflow)
 
 ```bash
-swl log 760 --tag unid --note "Weak Spanish talk, possible sports"
+swl log 1120 --tag unid --note "Weak Spanish talk, possible sports"
 ```
 
 This creates a Markdown file with:
@@ -128,7 +122,7 @@ This creates a Markdown file with:
 ### Log a known station (confirmed at creation time)
 
 ```bash
-swl log 1000 --match KCEO --tag local --note "Strong daytime groundwave"
+swl log 1000 --match KCEO --tag catholic --note "Daily Mass"
 ```
 
 This immediately sets a structured `match:` entry.
@@ -136,7 +130,7 @@ This immediately sets a structured `match:` entry.
 ### Back-date a log entry
 
 ```bash
-swl log 640 --at "2026-02-01 02:15" --tag unid
+swl log 640 --at "2026-02-01 02:15"
 ```
 
 Interpret timestamp as UTC:
@@ -150,6 +144,8 @@ swl log 640 --at "2026-02-01T02:15Z" --utc
 ```bash
 swl log 760 --edit
 ```
+
+Note: current behavior using `--edit` may not capture `--match` as this is a secondary edit.
 
 ---
 
@@ -169,8 +165,6 @@ swl match path/to/log.md --callsign KFI --freq 640 --force
 
 ### What `match` writes
 
-Example YAML front matter:
-
 ```yaml
 match:
   callsign: KCEO
@@ -179,8 +173,8 @@ match:
   city: SAN DIEGO
   state: CA
   country: US
-  dist_km: 12.3
-  bearing_deg: 274
+  dist_km: x.xx (based on config location)
+  bearing_deg: xxx (based on config location)
   power_day_w: 5000
   power_night_w: 5000
 ```
@@ -207,12 +201,13 @@ candidates:
     bearing_deg: 63
     score: 0.72
 match: null
-tags: [unid]
+tags:
+  - unid
 ---
-Heard male talk with music bed. Possible ID at :58.
+Heard male talk with music. Possible ID at :58.
 ```
 
-You are encouraged to edit these files by hand.
+You are encouraged to edit these files by hand, for example through the `--edit` feature while still listening.
 
 ---
 
@@ -226,22 +221,20 @@ You are encouraged to edit these files by hand.
    ```bash
    swl suggest 760 --when night
    ```
-3. Log:
+3. Log (both unmatched and matched):
 
    ```bash
-   swl log 760 --tag unid
+   swl log 760 --tag unid --tag politics --tag news --note "News report of today."
    ```
-4. Later, confirm:
+
+   ```bash
+   swl log 760 --match WJR --tag politics --tag news --note "News report of today."
+   ```
+4. Later, confirm if not previously matched:
 
    ```bash
    swl match <logfile> --callsign WJR
    ```
-
-### Known local station
-
-```bash
-swl log 1000 --match KCEO --tag local
-```
 
 ---
 
@@ -249,8 +242,6 @@ swl log 1000 --match KCEO --tag local
 
 ### Near-term (already designed)
 
-* Sunrise/sunset-based `--when auto` (Astral / NOAA)
-* Country filtering for suggestions (`--country US`)
 * `swl find` (search logs by freq, tag, callsign)
 * `swl stats` (most-heard freqs, confirmed stations, etc.)
 
@@ -276,10 +267,4 @@ swl log 1000 --match KCEO --tag local
 * **Authoritative data sources**
 * **No hidden state**
 * **SSH-friendly**
-
----
-
-## License
-
-MIT (or your preferred license)
 
